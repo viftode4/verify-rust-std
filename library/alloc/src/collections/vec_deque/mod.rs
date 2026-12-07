@@ -4212,7 +4212,7 @@ mod verify {
                         dq.push_back(v);
                         model[start + n] = v;
                         n += 1;
-                        kani::cover!(start + n > CAP + 1, "push_back after wrap");
+                        kani::cover(start + n > CAP + 1, "push_back after wrap");
                     }
                 }
                 1 => {
@@ -4221,7 +4221,7 @@ mod verify {
                         start -= 1;
                         model[start] = v;
                         n += 1;
-                        kani::cover!(n == CAP, "full via push_front");
+                        kani::cover(n == CAP, "full via push_front");
                     }
                 }
                 2 => {

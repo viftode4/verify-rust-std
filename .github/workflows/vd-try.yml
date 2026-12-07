@@ -7,6 +7,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: kani one harness
+        shell: bash
         run: |
+          set -o pipefail
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
           scripts/run-kani.sh --run verify-std --kani-args --harness check_vecdeque_push_pop_wrap 2>&1 | tail -80
