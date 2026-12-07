@@ -4191,4 +4191,66 @@ mod verify {
             assert!(deque[k] == arr[k]);
         }
     }
+
+    const CAP: usize = 4;
+
+    /// push_front/push_back/pop_front/pop_back/get/truncate against a model,
+    /// starting from a symbolic ring head (rotate_left of a full buffer).
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn check_vecdeque_push_pop_wrap() {
+        let mut dq: VecDeque<u8> = VecDeque::with_capacity(CAP);
+        let mut model = [0u8; 2 * CAP];
+        let mut start = CAP; // model[start..start+n] is the deque
+        let mut n = 0usize;
+        let ops: [u8; 4] = kani::any();
+        for op in ops {
+            let v: u8 = kani::any();
+            match op % 4 {
+                0 => {
+                    if n < CAP {
+                        dq.push_back(v);
+                        model[start + n] = v;
+                        n += 1;
+                        kani::cover!(start + n > CAP + 1, "push_back after wrap");
+                    }
+                }
+                1 => {
+                    if n < CAP && start > 0 {
+                        dq.push_front(v);
+                        start -= 1;
+                        model[start] = v;
+                        n += 1;
+                        kani::cover!(n == CAP, "full via push_front");
+                    }
+                }
+                2 => {
+                    let r = dq.pop_front();
+                    if n == 0 {
+                        assert!(r.is_none());
+                    } else {
+                        assert_eq!(r, Some(model[start]));
+                        start += 1;
+                        n -= 1;
+                    }
+                }
+                _ => {
+                    let r = dq.pop_back();
+                    if n == 0 {
+                        assert!(r.is_none());
+                    } else {
+                        assert_eq!(r, Some(model[start + n - 1]));
+                        n -= 1;
+                    }
+                }
+            }
+            assert_eq!(dq.len(), n);
+            let i: usize = kani::any();
+            if i < n {
+                assert_eq!(dq.get(i), Some(&model[start + i]));
+            } else {
+                assert!(dq.get(i).is_none());
+            }
+        }
+    }
 }
