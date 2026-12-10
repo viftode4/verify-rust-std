@@ -1,5 +1,5 @@
 name: vd-try
-on: {push: {branches: [vecdeque-ch25]}}
+on: {push: {branches: [vecdeque-ch25]}, workflow_dispatch: {}}
 jobs:
   k:
     runs-on: ubuntu-24.04
