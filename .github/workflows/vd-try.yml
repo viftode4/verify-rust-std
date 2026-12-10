@@ -6,6 +6,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with: {submodules: recursive}
       - name: kani one harness
         shell: bash
         run: |
