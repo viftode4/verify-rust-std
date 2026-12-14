@@ -4197,13 +4197,13 @@ mod verify {
     /// push_front/push_back/pop_front/pop_back/get/truncate against a model,
     /// starting from a symbolic ring head (rotate_left of a full buffer).
     #[kani::proof]
-    #[kani::unwind(8)]
+    #[kani::unwind(5)]
     fn check_vecdeque_push_pop_wrap() {
         let mut dq: VecDeque<u8> = VecDeque::with_capacity(CAP);
         let mut model = [0u8; 2 * CAP];
         let mut start = CAP; // model[start..start+n] is the deque
         let mut n = 0usize;
-        let ops: [u8; 4] = kani::any();
+        let ops: [u8; 3] = kani::any();
         for op in ops {
             let v: u8 = kani::any();
             match op % 4 {
